@@ -150,14 +150,6 @@ func TestUploadMultipartCompletesWithEachETag(t *testing.T) {
 	}
 }
 
-func TestUploadRefusesPartsThatMissTheFile(t *testing.T) {
-	f := newFakeNexus(t, 2, 4)
-	err := f.uploader(5).Upload(t.Context(), Release{Path: writePackage(t, "0123456789"), ModFileID: "77", Name: "ShopDrop", Version: "1.2.0"})
-	if err == nil || slices.Contains(f.log, "PUT /s3/part1") {
-		t.Errorf("err = %v, requests = %q", err, f.log)
-	}
-}
-
 func TestUploadErrorsAreTyped(t *testing.T) {
 	for _, c := range []struct {
 		status int
@@ -226,6 +218,7 @@ func FuzzStorageURL(f *testing.F) {
 func TestUploadRefusesPartCountsThatDoNotMatch(t *testing.T) {
 	for name, c := range map[string]struct{ parts, partSize int }{
 		"too many":      {4, 4},
+		"too few":       {2, 4},
 		"zero size":     {3, 0},
 		"overflow size": {3, 1 << 62},
 	} {
