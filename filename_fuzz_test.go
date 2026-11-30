@@ -3,15 +3,9 @@ package nexusmods
 import "testing"
 
 func FuzzParseArchiveName(f *testing.F) {
-	f.Add("ContentPatcher-1915-2-8-2-1700000000.zip")
-	f.Add("A_Mod-Name-42-1-0-1700000001.7z")
-	f.Add("Mod-1234-1-0-0-beta-1700000000.zip")
-	f.Add(`C:\Downloads\Mod-7-1-1700000000.RAR`)
-	f.Add("/home/u/Downloads/Mod-7-1-1700000000.zip")
-	f.Add("Mod-0-1-1700000000.zip")
-	f.Add("Mod-7-1-12345.zip")
-	f.Add("Mod-7-1-1700000000.tar")
-	f.Add("random.zip")
+	for _, tc := range archiveNameCases {
+		f.Add(tc.in)
+	}
 	f.Add("")
 	f.Fuzz(func(t *testing.T, name string) {
 		got, ok := ParseArchiveName(name)

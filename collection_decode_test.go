@@ -142,12 +142,9 @@ func FuzzHTTPSMirror(f *testing.F) {
 func FuzzCollectionLink(f *testing.F) {
 	f.Add("/v2/collections/636/revisions/948/download_link")
 	f.Add("/v2/collections/x/revisions/1/download_link")
-	f.Add("/v2/collections/../graphql")
-	f.Add("/v2/collections/%2e%2e/%2e%2e/v1/users/validate.json")
-	f.Add("/v2/collections/x?y=1")
-	f.Add("/v2/collections/x#f")
-	f.Add("/v2/collections/")
-	f.Add("https://evil.test/v2/collections/x")
+	for _, link := range refusedCollectionLinks {
+		f.Add(link)
+	}
 	f.Fuzz(func(t *testing.T, p string) {
 		if !collectionLink.MatchString(p) {
 			return

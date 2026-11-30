@@ -150,6 +150,8 @@ func (b cleanAfterCancel) Read([]byte) (int, error) {
 
 func (cleanAfterCancel) Close() error { return nil }
 
+var refusedCollectionLinks = []string{"/v1/users/validate.json", "/v2/collections/../graphql", "/v2/collections/%2e%2e/%2e%2e/v1/users/validate.json", "/v2/collections/x?y=1", "/v2/collections/x#f", "/v2/collections/", "https://evil.test/v2/collections/x"}
+
 func TestPremiumCollectionArchiveRefusesOtherPathsAndSchemes(t *testing.T) {
 	var hits atomic.Int32
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -160,7 +162,7 @@ func TestPremiumCollectionArchiveRefusesOtherPathsAndSchemes(t *testing.T) {
 	c := New("TestApp", "9.9")
 	c.BaseURL = api.URL
 	c = c.WithKey("k")
-	for _, link := range []string{"/v1/users/validate.json", "/v2/collections/../graphql", "/v2/collections/%2e%2e/%2e%2e/v1/users/validate.json", "/v2/collections/x?y=1", "/v2/collections/x#f", "/v2/collections/", "https://evil.test/v2/collections/x"} {
+	for _, link := range refusedCollectionLinks {
 		if _, err := c.PremiumCollectionArchive(t.Context(), link); err == nil {
 			t.Fatalf("%q was fetched", link)
 		}
@@ -173,19 +175,21 @@ func TestPremiumCollectionArchiveRefusesOtherPathsAndSchemes(t *testing.T) {
 	}
 }
 
+var newerFileCases = []struct {
+	a       string
+	aID     int64
+	b       string
+	bID     int64
+	aNewest bool
+}{
+	{"2.0.0", 1, "1.9.0", 9, true},
+	{"1.0.0", 9, "1.0.0", 1, true},
+	{"1.0.0", 1, "1.0.0", 9, false},
+	{"not a version", 5, "1.0", 1, true},
+}
+
 func TestNewerFileAndNXMDomain(t *testing.T) {
-	for _, tc := range []struct {
-		a       string
-		aID     int64
-		b       string
-		bID     int64
-		aNewest bool
-	}{
-		{"2.0.0", 1, "1.9.0", 9, true},
-		{"1.0.0", 9, "1.0.0", 1, true},
-		{"1.0.0", 1, "1.0.0", 9, false},
-		{"not a version", 5, "1.0", 1, true},
-	} {
+	for _, tc := range newerFileCases {
 		if got := NewerFile(tc.a, tc.aID, tc.b, tc.bID); got != tc.aNewest {
 			t.Errorf("NewerFile(%q, %d, %q, %d) = %t", tc.a, tc.aID, tc.b, tc.bID, got)
 		}

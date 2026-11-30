@@ -173,12 +173,14 @@ func TestUploadErrorsAreTyped(t *testing.T) {
 	}
 }
 
+var refusedStorageURLs = map[string]string{
+	"http://bucket.example/part": "https://api.nexusmods.com",
+	"http://other.example/part":  "http://127.0.0.1:1",
+	"/relative":                  "https://api.nexusmods.com",
+}
+
 func TestStorageURLRefusesCleartextAndForeignHosts(t *testing.T) {
-	for raw, base := range map[string]string{
-		"http://bucket.example/part": "https://api.nexusmods.com",
-		"http://other.example/part":  "http://127.0.0.1:1",
-		"/relative":                  "https://api.nexusmods.com",
-	} {
+	for raw, base := range refusedStorageURLs {
 		if _, err := storageURL(raw, base); err == nil {
 			t.Errorf("%s followed under %s", raw, base)
 		}
@@ -191,10 +193,10 @@ func TestStorageURLRefusesCleartextAndForeignHosts(t *testing.T) {
 // FuzzStorageURL holds that a kept upload address is https, or plain http only to the same host as an http API.
 func FuzzStorageURL(f *testing.F) {
 	f.Add("https://bucket.example/part", "https://api.nexusmods.com")
-	f.Add("http://bucket.example/part", "https://api.nexusmods.com")
-	f.Add("http://other.example/part", "http://127.0.0.1:1")
+	for raw, base := range refusedStorageURLs {
+		f.Add(raw, base)
+	}
 	f.Add("http://127.0.0.1:1/part", "http://127.0.0.1:1")
-	f.Add("/relative", "https://api.nexusmods.com")
 	f.Add("", "https://api.nexusmods.com")
 	f.Fuzz(func(t *testing.T, raw, apiBase string) {
 		got, err := storageURL(raw, apiBase)
