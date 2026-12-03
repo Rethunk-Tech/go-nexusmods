@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -73,18 +74,32 @@ func TestLockFileStopsTwoProcessesSpendingOneRefreshToken(t *testing.T) {
 		if err := (fileStore{filepath.Join(dir, "tokens.json")}).Save(Tokens{Access: "old", Refresh: "R0", Expires: time.Now().Add(-time.Hour)}); err != nil {
 			t.Fatal(err)
 		}
-		var current atomic.Value
-		current.Store("R0")
+		var mu sync.Mutex
+		current := "R0"
+		// Without the lock file the server holds every refresh until two processes have spent R0, so the race is
+		// forced by what the server saw, not by how fast the children start.
+		bothArrived := make(chan struct{})
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			_ = r.ParseForm()
-			atomic.AddInt32(&refreshes, 1)
-			time.Sleep(150 * time.Millisecond)
-			if r.PostForm.Get("refresh_token") != current.Load() {
+			n := atomic.AddInt32(&refreshes, 1)
+			if !lock {
+				if n == 2 {
+					close(bothArrived)
+				}
+				select {
+				case <-bothArrived:
+				case <-r.Context().Done():
+					return
+				}
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			if r.PostForm.Get("refresh_token") != current {
 				w.WriteHeader(http.StatusBadRequest)
 				return
 			}
-			next := fmt.Sprintf("R%d", atomic.LoadInt32(&refreshes))
-			current.Store(next)
+			next := fmt.Sprintf("R%d", n)
+			current = next
 			_, _ = fmt.Fprintf(w, `{"access_token":"A","refresh_token":%q,"expires_in":3600}`, next)
 		}))
 		defer srv.Close()
