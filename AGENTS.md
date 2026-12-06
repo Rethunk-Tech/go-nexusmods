@@ -6,8 +6,7 @@ only to upload it (`Uploader`); wording a player reads, product settings and cac
 
 ## Gate
 
-`gate` is the command. Each override in `.gate.toml` is there because a runner
-cannot resolve that check from PATH. The `windows-latest` test job is the only place
+`gate` is the command. The `windows-latest` test job is the only place
 Windows-only behaviour runs; say here which tests depend on it.
 `sso`'s `TestBusyPortFailsWithoutFallingBack` is the one that reaches the `WSAEADDRINUSE` branch of `isAddrInUse`.
 
