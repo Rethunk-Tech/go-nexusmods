@@ -7,7 +7,7 @@ only to upload it (`Uploader`); wording a player reads, product settings and cac
 ## Gate
 
 `gate` is the command. The `windows-latest` test job is the only place
-Windows-only behaviour runs; say here which tests depend on it.
+Windows-only behaviour runs.
 `sso`'s `TestBusyPortFailsWithoutFallingBack` is the one that reaches the `WSAEADDRINUSE` branch of `isAddrInUse`.
 
 ## Shape
@@ -34,7 +34,7 @@ Windows-only behaviour runs; say here which tests depend on it.
 - `decodeCollection` drops every non-http(s) URL: curator text is remote data a caller may open with a URL handler.
 - `Collection`, `Page`, `File`, `Requirement`, `TrackedMod`, `Window`, `Limits` and `NXMLink` are stored or printed
   by callers: their JSON tags (`Collection` has none) are a format, pinned by `TestJSONFormsAreStable`.
-- Every `limiter` callback runs unlocked (`TestSourceDoesNotInvokeCallbacksUnderMutex`).
+- Every `limiter` callback runs unlocked (`TestLimitsHookCanReadTheBudget`).
 - `OAuth.LockFile` adds an flock across processes around load, refresh and save; `refreshMu` covers one process.
 - `sso.refreshMu` is package-level because Nexus rotates the refresh token on use and callers build an `OAuth` value
   per call. `Fresh` treats an empty `Access` as expired, so a store may drop the access token to fit a size limit.
