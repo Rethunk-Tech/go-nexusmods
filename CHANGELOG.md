@@ -6,6 +6,8 @@ Notable changes to `go-nexusmods`. The format follows
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-15
+
 ### Changed
 
 - Updated dependencies (go-httpkit v0.3.3, go-safefs v0.10.1, go-semverish v0.3.2).
