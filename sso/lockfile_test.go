@@ -111,7 +111,7 @@ func TestLockFileStopsTwoProcessesSpendingOneRefreshToken(t *testing.T) {
 		var starts []io.WriteCloser
 		var outs []*strings.Builder
 		for range 4 {
-			cmd := exec.CommandContext(t.Context(), exe, "-test.run=^TestLockFileHelper$", "-test.v") //nolint:gosec // G204: re-runs this test binary as the second process
+			cmd := exec.CommandContext(t.Context(), exe, "-test.run=^TestLockFileHelper$", "-test.v")
 			cmd.Env = append(os.Environ(), helperEnv+"="+dir, helperEnv+"_BASE="+srv.URL, helperEnv+"_LOCK="+map[bool]string{true: "1", false: "0"}[lock])
 			out := &strings.Builder{}
 			cmd.Stdout = out
