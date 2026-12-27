@@ -17,6 +17,8 @@ type BatchFile struct {
 	Name     string `json:"name"`
 	Version  string `json:"version"`
 	Category string `json:"category"`
+	// SizeBytes is Nexus's nullable BigInt sizeInBytes, sent as a string; a null leaves it 0.
+	SizeBytes int64 `json:"sizeInBytes,string,omitempty"`
 	// ReplacedBy is the author's file_updates successor. FilesOf/batched query leaves it 0 and only Files() fills it.
 	ReplacedBy int `json:"replacedBy,omitempty"`
 }
@@ -38,7 +40,7 @@ func (c *Client) filesOf(ctx context.Context, t Title, modIDs []int, out map[int
 	var q strings.Builder
 	q.WriteString("{")
 	for _, id := range modIDs {
-		fmt.Fprintf(&q, " m%d: modFiles(modId: %d, gameId: %d) { fileId name version category }", id, id, t.ID)
+		fmt.Fprintf(&q, " m%d: modFiles(modId: %d, gameId: %d) { fileId name version category sizeInBytes }", id, id, t.ID)
 	}
 	q.WriteString(" }")
 	body, err := c.graphql(ctx, map[string]string{"query": q.String()})

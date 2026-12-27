@@ -6,6 +6,10 @@ Notable changes to `go-nexusmods`. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `BatchFile.SizeBytes` carries each file's `sizeInBytes` from `FilesOf` (0 when Nexus sends null).
+
 ## [0.7.1] - 2026-12-15
 
 ### Changed
